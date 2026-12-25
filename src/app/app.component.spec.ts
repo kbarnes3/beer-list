@@ -31,4 +31,37 @@ describe('AppComponent', () => {
     const compiled = fixture.nativeElement;
     expect(compiled.querySelector('.app-brand').textContent).toContain('Beer');
   });
+
+  describe('when localStorage is blocked', () => {
+    const blocked = () => {
+      throw new DOMException('Access is denied', 'SecurityError');
+    };
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      document.documentElement.classList.remove('dark');
+      document.documentElement.style.colorScheme = '';
+    });
+
+    it('should apply the auto theme on startup', () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+      const fixture = TestBed.createComponent(AppComponent);
+
+      expect(() => fixture.detectChanges()).not.toThrow();
+      expect(fixture.componentInstance.currentTheme).toBe('auto');
+      expect(document.documentElement.style.colorScheme).toBe('light');
+    });
+
+    it('should still apply a newly selected theme', () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const app = TestBed.createComponent(AppComponent).componentInstance;
+
+      expect(() => app.setTheme('dark')).not.toThrow();
+      expect(app.currentTheme).toBe('dark');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(document.documentElement.style.colorScheme).toBe('dark');
+      expect(warn).toHaveBeenCalled();
+    });
+  });
 });
