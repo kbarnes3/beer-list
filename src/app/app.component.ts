@@ -25,9 +25,13 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      const savedTheme = localStorage.getItem('theme') as ThemeMode;
-      if (savedTheme) {
-        this.currentTheme = savedTheme;
+      try {
+        const savedTheme = localStorage.getItem('theme') as ThemeMode;
+        if (savedTheme) {
+          this.currentTheme = savedTheme;
+        }
+      } catch {
+        // Storage can be blocked by browser settings; keep the default theme.
       }
       this.applyTheme(this.currentTheme);
     }
@@ -36,7 +40,11 @@ export class AppComponent implements OnInit {
   setTheme(theme: ThemeMode) {
     this.currentTheme = theme;
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('theme', theme);
+      try {
+        localStorage.setItem('theme', theme);
+      } catch (error) {
+        console.warn('Unable to save theme preference:', error);
+      }
       this.applyTheme(theme);
     }
   }

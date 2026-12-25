@@ -107,7 +107,11 @@ export class BeerTableComponent implements OnInit, AfterViewInit {
 
   clearBeerStatuses() {
     if (confirm('Are you sure you want to clear all saved beer statuses?')) {
-      localStorage.removeItem(this.STORAGE_KEY);
+      try {
+        localStorage.removeItem(this.STORAGE_KEY);
+      } catch (error) {
+        console.error('Error clearing beer statuses:', error);
+      }
       this.dataSource.data.forEach(beer => {
         beer.status = 'default';
       });
